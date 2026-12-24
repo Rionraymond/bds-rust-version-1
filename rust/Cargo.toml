@@ -1,0 +1,17 @@
+[package]
+name = "bds-decoder"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "BDS1 v1 decoder core compiled to WebAssembly"
+
+[lib]
+name = "bds_decoder"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

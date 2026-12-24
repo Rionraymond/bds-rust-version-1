@@ -1,0 +1,42 @@
+{
+  "source": "The Lament of a Ghost Who Dreamed of Wealth (feat. Kim Myungjun) - The Shinbi House, Kim Myungjun (1).bds",
+  "codecVersion": "5.2-prototype",
+  "sampleRate": 48000,
+  "channels": 2,
+  "osr": 32,
+  "inputGain": 0.4,
+  "chunks": [
+    {
+      "name": "start",
+      "startFrame": 0,
+      "frames": 8192,
+      "floatSamples": 16384,
+      "file": "reference_chunks/start.f32le",
+      "sha256": "00f65e820fd04a25e9bc6e59e7b692d2b1aad215ed370477f3a9e56c8b006ef8"
+    },
+    {
+      "name": "chunk-boundary",
+      "startFrame": 8160,
+      "frames": 128,
+      "floatSamples": 256,
+      "file": "reference_chunks/chunk-boundary.f32le",
+      "sha256": "84686eb0da4e6618d4bd5d3cdeb7206cc06813f2578549f49bb603f85fd6f0fc"
+    },
+    {
+      "name": "middle",
+      "startFrame": 5179904,
+      "frames": 8192,
+      "floatSamples": 16384,
+      "file": "reference_chunks/middle.f32le",
+      "sha256": "38c6cdda42203d5b8592b43426fe6834c25d0bbb2ebd87241e7ea5d0132346fd"
+    },
+    {
+      "name": "end",
+      "startFrame": 10359808,
+      "frames": 8192,
+      "floatSamples": 16384,
+      "file": "reference_chunks/end.f32le",
+      "sha256": "35984da48a7180d0b3b380608e512353a231e1e77376ea31e6082001806c80c7"
+    }
+  ]
+}

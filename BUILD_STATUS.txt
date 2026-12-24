@@ -1,0 +1,11 @@
+BDS Rust/WASM Prototype 0.1
+
+Source implementation: created
+JavaScript syntax checks: passed
+Sample BDS1 header/metadata/payload CRC check: passed
+Paired WAV format/frame-count check: passed
+JavaScript golden chunk fixtures: generated for start, chunk boundary, middle, and end
+Rust compilation: NOT RUN (rustc/cargo unavailable in the authoring environment)
+WASM/browser runtime: NOT RUN (no compiled bds_decoder.wasm yet)
+Bit-exact Rust-vs-JavaScript comparison: PENDING build
+Audio playback/underrun benchmark: PENDING browser run

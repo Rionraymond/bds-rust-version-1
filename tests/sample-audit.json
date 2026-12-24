@@ -1,0 +1,36 @@
+{
+  "bds": {
+    "container": "BDS1 v1",
+    "headerBytes": 44,
+    "sampleRate": 48000,
+    "bits": 16,
+    "channels": 2,
+    "osr": 32,
+    "frames": 10368000,
+    "durationSeconds": 216,
+    "payloadBytes": 132710400,
+    "metadataBytes": 348,
+    "storedCrc32": "F53A86EE",
+    "computedCrc32": "F53A86EE",
+    "codecVersion": "5.2-prototype",
+    "inputGain": 0.4,
+    "fileBytes": 132710792,
+    "paddingSymbols": 0
+  },
+  "wav": {
+    "format": 1,
+    "channels": 2,
+    "sampleRate": 48000,
+    "bits": 16,
+    "frames": 10368000,
+    "dataBytes": 41472000,
+    "fileBytes": 41472408
+  },
+  "comparison": {
+    "sameRate": true,
+    "sameChannels": true,
+    "sameBits": true,
+    "sameFrames": true,
+    "allMatch": true
+  }
+}
