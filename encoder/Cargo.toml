@@ -1,0 +1,18 @@
+[package]
+name = "bds-encoder"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Experimental BDS4/BDS8 encoder core compiled to WebAssembly"
+
+[lib]
+name = "bds_encoder"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
