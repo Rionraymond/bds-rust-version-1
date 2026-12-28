@@ -6,6 +6,7 @@
 
 mod encoder;
 
+mod bds2;
 use std::alloc::{alloc_zeroed, dealloc, Layout};
 use std::slice;
 
