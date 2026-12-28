@@ -1,10 +1,10 @@
-mod encoder;
-
 //! BDS1 v1 decoder core for WebAssembly.
 //!
 //! Compatibility target: BDS v5.5.1 JavaScript realtime decoder.
 //! This module intentionally ports the existing decode path without changing
 //! the BDS container, radix-3 mapping, or FIR design.
+
+mod encoder;
 
 use std::alloc::{alloc_zeroed, dealloc, Layout};
 use std::slice;
