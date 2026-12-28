@@ -1,0 +1,52 @@
+name: BDS Rust-WASM encoder build
+
+on:
+  push:
+    paths:
+      - "encoder/**"
+      - ".github/workflows/build-encoder-wasm.yml"
+  pull_request:
+    paths:
+      - "encoder/**"
+      - ".github/workflows/build-encoder-wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test and compile BDS encoder
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust and WASM target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Run encoder unit tests
+        run: cargo test --manifest-path encoder/Cargo.toml --release
+
+      - name: Build WebAssembly encoder
+        env:
+          RUSTFLAGS: -C link-arg=--export-memory
+        run: cargo build --release --target wasm32-unknown-unknown --manifest-path encoder/Cargo.toml
+
+      - name: Stage WebAssembly output
+        run: |
+          mkdir -p dist
+          cp encoder/target/wasm32-unknown-unknown/release/bds_encoder.wasm dist/bds_encoder.wasm
+          test -s dist/bds_encoder.wasm
+          ls -lh dist/bds_encoder.wasm
+
+      - name: Upload WebAssembly artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bds-encoder-wasm
+          path: dist/bds_encoder.wasm
+          if-no-files-found: error
+          retention-days: 14
+
