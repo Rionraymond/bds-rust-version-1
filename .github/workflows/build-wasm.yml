@@ -1,1 +1,37 @@
 
+
+name: BDS Rust-WASM build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Run Rust tests
+        working-directory: rust
+        run: cargo test --release
+
+      - name: Build WASM
+        working-directory: rust
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Upload WASM
+        uses: actions/upload-artifact@v4
+        with:
+          name: bds-decoder-wasm
+          path: rust/target/wasm32-unknown-unknown/release/bds_decoder.wasm
