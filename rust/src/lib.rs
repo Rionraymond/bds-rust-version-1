@@ -1,3 +1,5 @@
+mod encoder;
+
 //! BDS1 v1 decoder core for WebAssembly.
 //!
 //! Compatibility target: BDS v5.5.1 JavaScript realtime decoder.
