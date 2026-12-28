@@ -2,9 +2,7 @@
 //! This first parity port intentionally supports OSR=32 only (BDS4).
 use std::slice;
 
-const OSR: u32 = 32;
 const L: usize = 4;
-const SUB: usize = 8;
 const HALF: isize = 24;
 const GAIN: f64 = 0.4;
 const NTF_B: [f64; 6] = [
@@ -86,8 +84,9 @@ fn up(arr: &[f32], n: isize, frames: isize, proto: &[f64; 193]) -> f64 {
     sum * L as f64 * GAIN
 }
 
-fn encode(left: &[f32], right: &[f32], payload: &mut [u8]) -> Diagnostics {
+fn encode(left: &[f32], right: &[f32], osr: u32, payload: &mut [u8]) -> Diagnostics {
     let frames = left.len();
+    let sub = (osr as usize) / L;
     let proto_vec = lowpass(193, 0.5 / L as f64);
     let mut proto = [0.0_f64; 193];
     proto.copy_from_slice(&proto_vec);
@@ -115,14 +114,14 @@ fn encode(left: &[f32], right: &[f32], payload: &mut [u8]) -> Diagnostics {
                 let x0 = next[ch];
                 let x1 = up(arrays[ch], (i * L + q + 1) as isize, frames as isize, &proto);
                 next[ch] = x1;
-                for p in 0..SUB {
+                for p in 0..sub {
                     // Keep the JavaScript source's exact summation expression/order.
                     let h = feedback[0] * s[0] + feedback[1] * s[1]
                         + feedback[2] * s[2] + feedback[3] * s[3]
                         + feedback[4] * s[4] - feedback[5] * s[5]
                         - feedback[6] * s[6] - feedback[7] * s[7]
                         - feedback[8] * s[8] - feedback[9] * s[9];
-                    let v = x0 + (x1 - x0) * (p as f64 / SUB as f64) + h;
+                    let v = x0 + (x1 - x0) * (p as f64 / sub as f64) + h;
                     let sym: i32 = if v > 0.5 { 1 } else if v < -0.5 { -1 } else { 0 };
                     let av = v.abs();
                     let ah = h.abs();
@@ -135,7 +134,7 @@ fn encode(left: &[f32], right: &[f32], payload: &mut [u8]) -> Diagnostics {
                     s[4] = s[3]; s[3] = s[2]; s[2] = s[1]; s[1] = s[0]; s[0] = e;
                     s[9] = s[8]; s[8] = s[7]; s[7] = s[6]; s[6] = s[5]; s[5] = h;
 
-                    let idx = (i * 2 + ch) * OSR as usize + q * SUB + p;
+                    let idx = (i * 2 + ch) * osr as usize + q * sub + p;
                     let pos = idx / 5;
                     payload[pos] += ((sym + 1) as u8) * WEIGHTS[idx % 5];
                 }
@@ -143,7 +142,7 @@ fn encode(left: &[f32], right: &[f32], payload: &mut [u8]) -> Diagnostics {
         }
     }
     // Pad unused trailing radix-3 digits with ternary zero (digit value 1).
-    let total = frames * 2 * OSR as usize;
+    let total = frames * 2 * osr as usize;
     for idx in total..payload.len() * 5 {
         payload[idx / 5] += WEIGHTS[idx % 5];
     }
@@ -159,8 +158,8 @@ pub extern "C" fn bds_encode_payload(
     out_ptr: u32, out_len: u32, diagnostics_ptr: u32,
 ) -> i32 {
     if left_ptr == 0 || right_ptr == 0 || out_ptr == 0 || diagnostics_ptr == 0 { return -1; }
-    if frames == 0 || osr != OSR { return -2; }
-    let Some(symbols) = (frames as usize).checked_mul(2).and_then(|v| v.checked_mul(OSR as usize)) else { return -3; };
+    if frames == 0 || !(osr == 32 || osr == 64) { return -2; }
+    let Some(symbols) = (frames as usize).checked_mul(2).and_then(|v| v.checked_mul(osr as usize)) else { return -3; };
     let needed = (symbols + 4) / 5;
     if needed > u32::MAX as usize || out_len as usize != needed { return -4; }
 
@@ -168,7 +167,7 @@ pub extern "C" fn bds_encode_payload(
     let left = unsafe { slice::from_raw_parts(left_ptr as *const f32, frames as usize) };
     let right = unsafe { slice::from_raw_parts(right_ptr as *const f32, frames as usize) };
     let payload = unsafe { slice::from_raw_parts_mut(out_ptr as *mut u8, needed) };
-    let diag = encode(left, right, payload);
+    let diag = encode(left, right, osr, payload);
     write_diagnostics(diagnostics_ptr as *mut u8, diag);
     0
 }
@@ -185,14 +184,26 @@ mod tests {
     }
 
     #[test]
+    fn osr64_zero_input_has_twice_the_symbol_count() {
+        let left = vec![0.0_f32; 2];
+        let right = vec![0.0_f32; 2];
+        let mut payload = vec![0_u8; (2 * 2 * 64 + 4) / 5];
+        let d = encode(&left, &right, 64, &mut payload);
+        assert_eq!(d.zero, 2 * 2 * 64);
+        assert_eq!(d.negative, 0);
+        assert_eq!(d.positive, 0);
+        assert!(payload.iter().all(|b| *b <= 242));
+    }
+
+    #[test]
     fn zero_input_encodes_to_zero_symbols_and_valid_padding() {
         let left = vec![0.0_f32; 3];
         let right = vec![0.0_f32; 3];
-        let mut payload = vec![0_u8; (3 * 2 * OSR as usize + 4) / 5];
-        let d = encode(&left, &right, &mut payload);
+        let mut payload = vec![0_u8; (3 * 2 * 32 + 4) / 5];
+        let d = encode(&left, &right, 32, &mut payload);
         assert_eq!(d.negative, 0);
         assert_eq!(d.positive, 0);
-        assert_eq!(d.zero, 3 * 2 * OSR as u64);
+        assert_eq!(d.zero, 3 * 2 * 32_u64);
         assert!(payload.iter().all(|b| *b <= 242));
     }
 }
